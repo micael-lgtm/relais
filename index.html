@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ouvrir Mail</title>
+<style>
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#eceff5;color:#14162b;text-align:center}
+a{display:inline-block;background:#2c2f5f;color:#fff;text-decoration:none;font-weight:600;padding:14px 26px;border-radius:14px}
+p{margin:0;color:#6f7589;font-size:15px}
+</style>
+</head>
+<body>
+<a id="go" href="#" hidden>Ouvrir Mail</a>
+<p id="msg">Ouverture de Mail…</p>
+<script>
+// Page relais : lit le destinataire, l'objet et le message dans la partie de l'adresse
+// située après le # (elle n'est jamais envoyée au serveur) et bascule vers l'application Mail.
+// Rien n'est enregistré. Seule une adresse mail valide est acceptée comme destinataire.
+(function () {
+  var msg = document.getElementById('msg'), go = document.getElementById('go');
+  var p = new URLSearchParams(location.hash.slice(1));
+  var to = (p.get('to') || '').trim();
+  if (!/^[^\s@<>,;:?&]+@[^\s@<>,;:?&]+\.[a-z]{2,}$/i.test(to)) { msg.textContent = 'Lien incomplet.'; return; }
+  var q = [];
+  if (p.get('su')) q.push('subject=' + encodeURIComponent(p.get('su')));
+  if (p.get('body')) q.push('body=' + encodeURIComponent(p.get('body')));
+  var url = 'mailto:' + to + (q.length ? '?' + q.join('&') : '');
+  go.href = url; go.hidden = false;
+  msg.textContent = 'Si Mail ne s’ouvre pas tout seul, touche le bouton.';
+  location.href = url;
+})();
+</script>
+</body>
+</html>
